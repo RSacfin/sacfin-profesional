@@ -1,0 +1,11 @@
+CLEAR
+#define CRLF chr(13)+chr(10)
+lcstring = [1803560186,1721383569]
+lcstring = strtran(lcstring, ",", CRLF)+CRLF
+alines(aStr, lcstring)
+? ALINES(aStr,lcstring) 
+FOR i= 1 TO ALINES(aStr,lcstring) 
+?aStr(i)
+ENDFOR
+
+*display memory like aStr

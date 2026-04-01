@@ -1,0 +1,74 @@
+oMiForm = NEWOBJECT("MiFormulario")
+oMiForm.SHOW(1)
+RETURN
+
+DEFINE CLASS MiFormulario AS FORM
+
+  AUTOCENTER = .T.
+  CAPTION = "MiFormulario"
+  WIDTH = 800
+  HEIGHT = 600
+  NAME = "MiFormulario"
+  
+
+  *- Creo estas propiedades
+  xoffset = 0
+  yoffset = 0
+
+  ADD OBJECT cnt1 AS MiContenedor WITH ;
+    TOP = 50, LEFT = 50, NAME = "MiContenedor"
+
+
+  PROCEDURE DRAGDROP
+    LPARAMETERS oSource, nXCoord, nYCoord
+    oSource.LEFT = nXCoord - THISFORM.XOffset
+    oSource.TOP = nYCoord - THISFORM.YOffset
+    WAIT WINDOW nYCoord
+  ENDPROC
+
+  PROCEDURE MiContenedor.MOUSEMOVE
+    LPARAMETERS nButton, nShift, nXCoord, nYCoord
+    IF nButton = 1 && Boton Izquierdo
+      THISFORM.XOffset = nXCoord - THIS.LEFT
+      THISFORM.YOffset = nYCoord - THIS.TOP
+      THIS.DRAG
+    ENDIF
+  ENDPROC
+
+  PROCEDURE MiContenedor.DRAGDROP
+    LPARAMETERS oSource, nXCoord, nYCoord
+    THIS.PARENT.DRAGDROP(oSource, nXCoord, nYCoord)
+  ENDPROC
+
+ENDDEFINE
+
+DEFINE CLASS MiContenedor AS CONTAINER
+
+  BACKSTYLE = 0
+  BORDERWIDTH = 0
+  WIDTH = 100
+  HEIGHT = 100
+  NAME = "MiContenedor"
+
+  ADD OBJECT MiShape AS SHAPE WITH ;
+    TOP = 0, LEFT = 0, HEIGHT = 100, WIDTH = 100, ;
+    CURVATURE = 99, BACKCOLOR = RGB(255,0,0), NAME = "MiShape"
+
+  ADD OBJECT MiLabel AS LABEL WITH ;
+    AUTOSIZE = .T., FONTSIZE = 12, BACKSTYLE = 0, ;
+    HEIGHT = 21, LEFT = 40, TOP = 40, WIDTH = 40, ;
+    CAPTION = "Texto", NAME = "MiLabel"
+
+  PROCEDURE MiShape.MOUSEMOVE
+
+    LPARAMETERS nButton, nShift, nXCoord, nYCoord
+    THIS.PARENT.MOUSEMOVE(nButton, nShift, nXCoord, nYCoord)
+  ENDPROC
+
+  PROCEDURE MiLabel.MOUSEMOVE
+
+    LPARAMETERS nButton, nShift, nXCoord, nYCoord
+    THIS.PARENT.MOUSEMOVE(nButton, nShift, nXCoord, nYCoord)
+  ENDPROC
+
+ENDDEFINE

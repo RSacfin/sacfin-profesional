@@ -1,0 +1,52 @@
+* Crear el formulario
+DEFINE FORM frmLogin SCROLLBARS
+
+* Definir variables del formulario
+PUBLIC nIntentos, cContraseñaCorrecta, cContraseñaUsuario
+
+* Establecer la contraseña correcta
+cContraseñaCorrecta = "1234"  && Aquí puedes establecer la contraseña correcta
+
+* Inicializar el contador de intentos
+nIntentos = 0
+
+* Crear un cuadro de texto para ingresar la contraseña
+TEXTBOX txtPassword WIDTH 150 HEIGHT 25 LEFT 20 TOP 30
+
+* Crear un botón para verificar la contraseña
+BUTTON cmdVerificar
+    CAPTION "Verificar"
+    LEFT 20
+    TOP 70
+    HEIGHT 30
+    WIDTH 100
+    USE CMD_Verificar IN 0
+
+* Manejar la verificación de la contraseña
+PROCEDURE CMD_Verificar
+    * Obtener la contraseña ingresada en el cuadro de texto
+    cContraseñaUsuario = THISFORM.txtPassword.Value
+
+    * Verificar si la contraseña es correcta
+    IF cContraseñaUsuario = cContraseñaCorrecta
+        MESSAGEBOX("Contraseña correcta. Acceso permitido.", 64, "Acceso")
+        THISFORM.CLOSE
+        RETURN
+    ELSE
+        * Incrementar el contador de intentos
+        nIntentos = nIntentos + 1
+
+        IF nIntentos < 3
+            MESSAGEBOX("Contraseña incorrecta. Intento " + TRANSFORM(nIntentos) + " de 3.", 48, "Error")
+            THISFORM.txtPassword.Value = ""  && Limpiar el cuadro de texto
+            THISFORM.txtPassword.SetFocus()  && Colocar el cursor en el cuadro de texto
+        ELSE
+            MESSAGEBOX("Has agotado los 3 intentos. Cerrando la aplicación.", 16, "Acceso denegado")
+            THISFORM.CLOSE  && Cerrar el formulario y salir de la aplicación
+            QUIT
+        ENDIF
+    ENDIF
+ENDPROC
+
+* Mostrar el formulario
+ACTIVATE FORM frmLogin CENTER

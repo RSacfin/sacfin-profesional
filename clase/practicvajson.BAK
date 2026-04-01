@@ -1,0 +1,23 @@
+set procedure TO c:\sacfin\clase\json additive
+
+oPerson = json_decode(' { "name":"Ignacio" , "lastname":"Gutierrez", "age":33 } ')
+if not empty(json_getErrorMsg())
+	? 'Error in decode:'+json_getErrorMsg())
+	return
+endif
+? oPerson.get('name') , oPerson.get('lastname')
+
+obj = oJson.decode('{"jsonrpc":"1.0", "id":1, "method":"sumArray", "params":[3.1415,2.14,10],"version":1.0}')
+? obj.get('jsonrpc'), obj._jsonrpc
+? obj.get('id'), obj._id
+? obj.get('method'), obj._method
+? obj._Params.array[1], obj._Params.get(1)
+
+
+cJson = ' {"server":"imap.gmail.com", "user":"billgates", "password":"melinda" , "port":895, "auth":false, "ssl":false, "timeout":20, "error":404}' 
+? cJson
+oSmtp = json_decode(cJson)
+cJson =  json_encode(oSmtp)
+
+
+? json_encode(_screen)

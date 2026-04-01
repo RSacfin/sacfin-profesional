@@ -1,0 +1,1 @@
+Regsvr32 C:\flexwa\dll\flexwadll.dll

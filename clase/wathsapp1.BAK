@@ -1,0 +1,104 @@
+Parameters NUMERODOTELEFONECOMDDDSEMESPACOS, CMSGENVIAR, NOMEDAIMAGEMBMP, NOMEDAIMAGEMPDF, CMODULO, CCOMENTA
+**=enviarwhatsapp(smstelefono, smsmensaje,"", "Inf_clientes","")
+*MESSAGEBOX(cMsgEnviar)
+*
+If Parameters()<=2  && no envia BMP
+   NOMEDAIMAGEMBMP =""
+   CMODULO=''
+   CCOMENTA=''
+   NOMEDAIMAGEMPDF=''
+Endif
+Declare  Integer FindWindow In WIN32API String , String
+Declare  Integer SetForegroundWindow In WIN32API Integer
+Declare  Integer  ShowWindow  In WIN32API Integer , Integer
+Declare Integer ShellExecute In shell32.Dll ;
+   INTEGER hndWin, ;
+   STRING cAction, ;
+   STRING cFileName, ;
+   STRING cParams, ;
+   STRING cDir, ;
+   INTEGER nShowWin
+
+CFONEALVO  = NUMERODOTELEFONECOMDDDSEMESPACOS
+CMSGENVIAR = Strtran( CMSGENVIAR , Chr(13)+Chr(10), '%0A' )
+CMSGENVIAR = Strtran( CMSGENVIAR , ' ', '%20' )
+
+Local LT, LHWND
+
+COMANDO='whatsapp://send?phone='+Alltrim(CFONEALVO )+'&text='+CMSGENVIAR
+=SHELLEXECUTE(0, 'open', COMANDO,'', '', 1)
+
+Wait "" Timeout 1
+LT    = "WhatsApp"
+LHWND = FINDWINDOW (0, LT)
+
+If LHWND!= 0 && se estiver com o formulario do WhatsApp ativo
+   SETFOREGROUNDWINDOW (LHWND) && Foca no fomulario do Whatsapp
+   ShowWindow (LHWND, 1)
+   OX = Createobject ( "Wscript.Shell" )
+   *****
+   	dimension myFiles(1)
+	myFiles(1) = NOMEDAIMAGEMPDF
+   _Clipboard(@myFiles)
+   LCOK=_CLIPBOARD(@myFiles)
+  IF lcOk
+   Inkey(1)
+   OX.SENDKEYS ( "^{v}" )
+   Inkey(1)
+   OX.SENDKEYS ( '{ENTER}' )
+   ELSE
+    _Cliptext = ""
+   ENDIF 
+Else
+   Wait "" Timeout 1
+   LT    = "WhatsApp (Outdated)"
+   LHWND = FINDWINDOW (0, LT)
+   If LHWND!= 0 && se estiver com o formulario do WhatsApp ativo
+   SETFOREGROUNDWINDOW (LHWND) && Foca no fomulario do Whatsapp
+   ShowWindow (LHWND, 1)
+   OX = Createobject ( "Wscript.Shell" )
+   *****
+   	dimension myFiles(1)
+	myFiles(1) = NOMEDAIMAGEMPDF
+   _Clipboard(@myFiles)
+   LCOK=_CLIPBOARD(@myFiles)
+  IF lcOk
+   Inkey(1)
+   OX.SENDKEYS ( "^{v}" )
+   Inkey(1)
+   OX.SENDKEYS ( '{ENTER}' )
+   ELSE
+    _Cliptext = ""
+   ENDIF 
+    
+
+   Else
+      OAPP.MENSAJEBOX ( "Whatsapp no está activo", "0+16","Sacfin pro." )
+   Endif
+Endif
+
+
+
+
+
+
+Function CTRL_C_BMP( CIMAGEBMP )
+   LC_FILENAME=CIMAGEBMP
+   Local LOK
+   Declare Long OpenClipboard In User32 Long nhWnd
+   Declare Long EmptyClipboard In User32
+   Declare Long CloseClipboard In User32
+   Declare Long SetClipboardData In User32 Integer nFormat, Long Hmem
+   Declare Long LoadImage In User32 ;
+      Long hInst, String cFilename, Integer nType, ;
+      Integer cxDesired, Integer cyDesired, Integer fuLoad
+   LOK = .F.
+   HBITMAP = LOADIMAGE(0, LC_FILENAME, 0, 0,0, 0X10)
+   If (HBITMAP != 0)
+      OPENCLIPBOARD(0)
+      EMPTYCLIPBOARD()
+      SETCLIPBOARDDATA(2, HBITMAP)
+      CLOSECLIPBOARD()
+      LOK = .T.
+   Endif
+   Return LOK

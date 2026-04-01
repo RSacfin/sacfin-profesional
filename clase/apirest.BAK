@@ -1,0 +1,261 @@
+Clear
+Local loJson
+Local lcJsonStr
+Local lnSuccess
+Local lnNumMembers
+Local i
+Local lcName
+Local lcValue
+Local lnIValue
+Create Cursor despachos(idDespacho N(10), idcliente N(10), identificacion c(13),;
+	Nombre c(100), idProducto N(10), Descripcion c(80), Cantidad N(15,5),  Precio N(15,5),;
+	MontoSIMP N(15,5), Tarifa N(10,2), iva N(15,5), Subsidio N(15,5),;
+	MontoDolares N(15,5), TipoVenta c(5), fecha c(20), Transaccion N(10), idFactura N(10), ;
+	idTurno N(8),  Dispensador c(2), PuntoCarga c(2), Manguera c(2), idUsuario N(8), Vendedor c(100))
+
+
+loRequest = Createobject('MsXml2.XmlHttp')
+ComProp(loRequest,'UTF8',1)
+
+TEXT TO lcJson NOSHOW
+{
+  "username": "Sincro",
+  "password": "Cronos"
+}
+ENDTEXT
+
+loRequest.Open("POST", "http://181.198.67.98:41986/api/login/authenticate")
+loRequest.SetRequestHeader('Content-Type','application/json')
+loRequest.Send(lcJson)
+Do While loRequest.ReadyState <> 4
+	DoEvents Force
+Enddo
+
+Do Locfile("JSONFox", "app")
+* Parse a string into an object.
+MyObj = _Screen.Json.Parse(loRequest.ResponseBody)
+loToken=MyObj.Resp
+loRequest.Open("GET", "http://181.198.67.98:41986/api/Transactor/GetDespacho")
+loRequest.SetRequestHeader('Content-Type','application/json')
+loRequest.SetRequestHeader('Authorization',loToken)
+loRequest.Send(.Null.)
+Do While loRequest.ReadyState <> 4
+	DoEvents Force
+Enddo
+*?loRequest.ResponseBody
+oJson = _Screen.Json.Parse(loRequest.ResponseBody) && registro 1
+If _Screen.Json.lError
+	Messagebox(_Screen.Json.LastErrorText, 16, "Error")
+	Return
+ENDIF
+*?oJson.Resp
+loData='{"data":'+oJson.Resp+'}'
+oJson = _Screen.Json.Parse(loData) && registro 1
+If _Screen.Json.lError
+	Messagebox(_Screen.Json.LastErrorText, 16, "Error")
+	Return
+ENDIF
+
+
+For Each loData In oJson.Data
+	Select despachos
+	Insert Into despachos(idDespacho, idcliente, identificacion, Nombre, idProducto,;
+		Descripcion, Cantidad, Precio, MontoSIMP, Tarifa, iva, Subsidio, MontoDolares,;
+		TipoVenta,  Transaccion, idFactura, idTurno, Dispensador, ;
+		PuntoCarga, Manguera, idUsuario, Vendedor);
+		values(;
+		loData.idDespacho,;
+		loData.idcliente,;
+		loData.identificacion,;
+		loData.Nombre,;
+		loData.idProducto,;
+		loData.Descripcion,;
+		loData.Cantidad,;
+		loData.Precio,;
+		loData.MontoSIMP,;
+		loData.Tarifa,;
+		loData.iva,;
+		loData.Subsidio,;
+		loData.MontoDolares,;
+		loData.TipoVenta,;
+		loData.Transaccion,;
+		loData.idFactura,;
+		loData.idTurno,;
+		loData.Dispensador,;
+		loData.PuntoCarga,;
+		loData.Manguera,;
+		loData.idUsuario,;
+		loData.Vendedor)
+Endfor
+*		TTOC(loData.fecha),;
+Select despachos
+Go Top
+BROWSE
+
+Do While Not Eof()
+	cUrl="http://181.198.67.98:41986/api/Transactor/UpdateDespacho"+"?idDespacho="+TRANSFORM(idDespacho)
+	loRequest.Open("PUT",cUrl)
+	loRequest.SetRequestHeader('Content-Type','application/json')
+	loRequest.SetRequestHeader('Authorization',loToken)
+	loRequest.Send(.Null.)
+	Do While loRequest.ReadyState <> 4
+		DoEvents Force
+	ENDDO
+    Select despachos
+	Skip
+Enddo
+Return
+
+*": "2022-07-30T19:16:54"
+If _Screen.Json.lError
+	Messagebox(_Screen.Json.LastErrorText, 48, "Something went wrong")
+	Return
+Endif
+
+* Encode just the Array attribute called (data)*
+*===========================================================*
+* 1. Copiar el array desde obj.vart_ajus a array1
+*===========================================================*
+Messagebox(obj.Resp)
+Acopy(obj.Resp, array1)
+*===========================================================*
+* 2. pasar la copia array1 como referencia usando '@'
+*===========================================================*
+lcJsonArray = _Screen.Json.Encode(@array1)
+
+* Surround the lcJSONArray with array character delimiters '[' ']'.
+*===========================================================================*
+* 3. No hace falta delimitar con corchetes porque ya se trata de un array.
+*===========================================================================*
+*lcJsonArray = "[" + lcJsonArray + "]"
+*messagebox(lcJsonArray)
+* Convert the JSONArray into VFP CURSOR **(this is cool)**
+_Screen.Json.JsonToCursor(lcJsonArray, "cursorxx")
+
+Browse Normal
+
+Return
+
+
+
+
+
+
+
+*?loRequest.ResponseBody
+loRequest.Open("GET", "http://181.198.67.98:41986/api/Transactor/GetDespacho")
+loRequest.SetRequestHeader('Content-Type','application/json')
+loRequest.SetRequestHeader('Authorization',loToken)
+loRequest.Send(.Null.)
+Do While loRequest.ReadyState <> 4
+	DoEvents Force
+Enddo
+Strtofile(loRequest.ResponseBody,'J.JSON')
+loJson = Createobject('Chilkat_9_5_0.JsonObject')
+lnSuccess = loJson.loadfile('j.json')
+lnrec=loJson .Size
+i=0
+Do While i<lnrec-1
+	If i<=10
+		lcJsonStr =loJson.StringAt(i)
+	Endif
+	i=i+1
+Enddo
+
+
+
+*lcJsonStr = loRequest.ResponseBody
+**'{ "id": 1, "name": "A green door", "tags": ["home", "green"], "price": 125 }'
+*?lcJsonStr
+Messagebox(lcJsonStr)
+lnSuccess = loJson.Load(lcJsonStr)
+If (lnSuccess <> 1) Then
+	? loJson.LastErrorText
+	Release loJson
+	Cancel
+Endif
+
+lnNumMembers = loJson.Size
+? lnNumMembers
+For i = 0 To lnNumMembers -1
+	lcName = loJson.NameAt(i)
+	lcValue = loJson.StringAt(i)
+	*   lnIValue = loJson.IntAt(i)
+	? Alltrim(Str(i))+" "+lcName + ": " + lcValue
+Next
+
+
+Release loJson
+
+Release loRequest
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Return
+
+Clear
+Set Procedure To UTILITY Additive
+*** POST Request
+TEXT TO lcJson NOSHOW
+{
+  "username": "Sincro",
+  "password": "Cronos"
+}
+ENDTEXT
+lcResult = WinHttp("http://181.198.67.98:41986/api/login/authenticate","POST",;
+	lcJson,"application/json")
+*? lcResult
+
+Strtofile(lcResult,'response.json')
+Local loJson
+Local lnSuccess
+
+loJson = Createobject('Chilkat_9_5_0.JsonObject')
+lnSuccess = loJson.loadfile('response.json')
+lnrec=loJson .Size
+i=0
+Do While i<lnrec-1
+	If i<=10
+		loToken=loJson.StringAt(i)
+
+	Endif
+	i=i+1
+Enddo
+
+TEXT TO lcJson TEXTMERGE NOSHOW PRETEXT 15
+{
+  "Authorization": "<<loToken>>"
+}
+ENDTEXT
+Messagebox(lcJson )
+*
+*http://midominio.com/api/Reportes/GetDetallesTurnos
+lcResult = WinHttp("http://midominio.com/api/Transactor/GetDespacho","GET",lcJson,"application/json")
+*
+? Padr(lcResult,1000)
+Release loJson
+
+
+
+

@@ -1,0 +1,13 @@
+CLEAR 
+cCadena='1.00.01.02.003.025.2'
+nVeces = OCCURS(".", cCadena)
+?cCadena
+?NVECES
+*IIF( i =0, 1, AT(".", cCadena, i)+1 )
+loCta=''
+FOR i = 0 TO nVeces-1
+loCta=loCta+SUBSTR(cCadena,IIF( i =0, 1, AT(".", cCadena, i)+1 ), ;
+(IIF( i =0, AT(".", cCadena) , AT( ".", cCadena, i+1)) - ;
+IIF( i =0, 0, AT(".", cCadena, i)) ) -1 )+"."
+?loCta
+ENDFOR

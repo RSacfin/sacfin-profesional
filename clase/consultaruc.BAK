@@ -1,0 +1,34 @@
+Local ohttp
+oruc ='0924830995'
+ohttp = Createobject("MSXML2.ServerXMLHTTP") &&&otro del foro2
+ohttp.Open("GET", "http://sheyla2.dyndns.info/SRI/SRI.php?ruc=" + oruc , .F.)
+*******************************uamentamos esta linea para evaluar
+If ohttp.readystate <> 1
+   Wait "No se pudo procesar su solicitud." Window Nowait
+   Return
+Endif
+***********************************************************************+
+
+ohttp.Send()
+If File("sritemp.html")
+   Erase sritemp.html
+Endif
+If ohttp.Status = 200
+strtofile( oHTTP.responseBody ,'sritemp.html')
+loCadena=FILETOSTR('sritemp.html')
+?loCadena
+?GetWordNum(loCadena,1,"***")
+?GetWordNum(loCadena,2,"***")
+?GetWordNum(loCadena,3,"***")
+?GetWordNum(loCadena,4,"***")
+?GetWordNum(loCadena,5,"***")
+?GetWordNum(loCadena,6,"***")
+?GetWordNum(loCadena,7,"***")
+?GetWordNum(loCadena,8,"***")
+?GetWordNum(loCadena,9,"***")
+?GetWordNum(loCadena,10,"***")
+Else
+   Messagebox( "Error: No se logró la conexión con el Web Service.")
+   Return &&&ahreoog este returno
+Endif
+Release ohttp

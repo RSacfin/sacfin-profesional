@@ -1,0 +1,12 @@
+GradObjects class
+-----------------
+by Cesar Chalom
+
+
+More information about the controls can be obtained in my blog:
+http://weblogs.foxite.com/cesarchalom/archive/2006/07/26/2076.aspx
+
+Disclaimer
+----------
+This class is totally free. The information provided on the related page and the source code related to this article comes without any warranty whatsoever. Use it at your own risk.
+

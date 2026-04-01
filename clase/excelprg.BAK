@@ -1,0 +1,16 @@
+cFileXLS = Getfile("XLS")
+
+cConn = "Driver={MicrosoftExcel Driver (*.xls)};"+;
+        "DriverId=790;Dbq="+cFileXLS+;
+		";DefaultDir="+Justpath(cFileXLS)+";"
+
+nH =SqlStringConnect(cConn)
+SQLTables(nH,"","SheetNames")
+Scan
+   cTabla =Trim(SheetNames.Table_Name)
+   cCursor = Chrtran(cTabla,"$","_")
+   SQLExec(nH,'Select * From ['+cTabla+']',cCursor)
+   Select(cCursor)
+Browse
+EndScan
+SQLDisconnect(nH)

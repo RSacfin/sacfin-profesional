@@ -1,0 +1,9 @@
+LOCAL cCuenta, cNivel, nPos, nInicio, cResultado
+CLEAR 
+cCuenta = "3.1.1.07.01.01"
+loNum=GETWORDCOUNT(cCuenta,'.')
+lcCuenta=''
+FOR i=1 TO loNum
+lcCuenta=lcCuenta+GETWORDNUM(cCuenta,i,'.')+'.'
+?lcCuenta
+ENDFOR 

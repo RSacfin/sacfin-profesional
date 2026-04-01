@@ -1,0 +1,41 @@
+PARAMETERS oRuc
+oRuc='1712302510'
+LOCAL loHTTP,lcurl
+LOCAL loXml
+LOCAL lnCedula
+LOCAL lcNombres
+LOCAL lcSexo
+LOCAL lcCiudadania
+LOCAL lcFechanacimiento
+LOCAL lcLugarnacimiento
+LOCAL lcNacionalidad
+LOCAL lcEstadocivil
+LOCAL lcEstudios
+LOCAL lcProfesion
+LOCAL lcLugarmatrimonio
+LOCAL lcNombrepadre
+LOCAL lcNacionalidadpadre
+LOCAL lnCedulapadre
+LOCAL lcNombremadre
+LOCAL lcNacionalidadmadre
+LOCAL lnCedulamadre
+LOCAL lcLugardefuncion
+LOCAL lcLugarinscripcion
+LOCAL lcDomicilio
+LOCAL lcCalles
+lcURL  = "http://sheyla2.dyndns.info/SRI/CEDULAS.php?cedula=&oRuc"
+loHTTP = CreateObject("Msxml2.ServerXMLHTTP.6.0")
+loHTTP.OPEN("GET", lcURL, .F.)
+loHTTP.SEND()
+loHTTP.Status
+miresponse = loHTTP.responseText
+loXml = CreateObject('Chilkat_9_5_0.Xml')
+loxml.loadxml(miresponse)
+lnCedula = loXml.GetChildIntValue("cedula")
+lcNombres = loXml.GetChildContent("nombres")
+lcDomicilio = loXml.GetChildContent("domicilio")
+lcLugarinscripcion = loXml.GetChildContent("lugarinscripcion")
+?miresponse
+*Thisform.txtNombre.Value = lcNombres
+*thisform.edtDirección.Value = lcDomicilio
+RELEASE loxml

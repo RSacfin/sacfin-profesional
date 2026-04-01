@@ -1,0 +1,62 @@
+PRINT2PDF
+---------
+
+Esta libreria requiere de dos componentes para funcionar:
+
+1) Una impresora Postscript
+2) La libreria gratuita Ghostscript
+
+Opcion #1:
+La forma mas sencilla de instalar ambos componentes es instalar PDFCreator (http://www.pdfforge.org/). Este software instalara una impresora Postscript y la libreria Ghostscript automaticamente. Tiene la ventaja adicional que la impresora creada puede ser usada para generar archivos PDF desde cualquier programa instalado, simplemente mandando a imprimir en dicha impresora.
+
+Opcion #2:
+Si no desea instalar PDFCreator, descargue e instale la libreria Ghostscript (http://www.ghostscript.com/) para 32 bits y luego anada una impresora que soporte Postscript, tal como "HP Laserjet 2800 series PS", configurandola para que imprima hacia un archivo (FILE:).
+
+
+INSTALACION
+Para usar Print2PDF (una vez instalado el software necesario), solo debe copiar los siguientes archivos a su proyecto:
+
+- PRINT2PDF.PRG
+- PRINT2PDF.FXP
+- PRINT2PDF.INI
+
+Hecho esto, modifique su programa principal para cargar la libreria en memoria:
+
+SET PROCEDURE TO PRINT2PDF ADDITIVE
+
+Y estara listo para generar PDFs!!
+
+
+CASO EASYMAX
+------------
+Para el caso especial de EasyMax, debe hacer lo siguiente:
+
+a) Copiar a la carpeta PROGRAMA los archivos PRINT2PDF.FXP y PRINT2PDF.INI
+b) Crear un archivo PRINT2PDF.STR con el siguiente codigo:
+   #SET PROCEDURE TO PRINT2PDF ADDITIVE
+
+
+
+CONFIGURACION
+Una vez instalado el software necesario, debe modificar el archivo PRINT2PDF.INI para indicar:
+
+a) Nombre de la impresora postscript a utilizar, ej:
+
+[PostScript]
+cPSPrinter=PDFCreator
+cPSColorPrinter=PDFCreator
+
+b) Ubicacion del archivo gsdll32.dll. Si se esta usando PDFCreator, este archivo esta ubicado normalmente dentro de C:\Archivos de programa\PDFCreator\GS9.05\gs9.05\Bin. Si instalo el Ghostscript manualmente, la libreria se encontrara normalmente en C:\Program Files (x86)\gs\gs9.05\bin:
+
+[GhostScript]
+cGSFolder=C:\Progra~2\gs\gs9.05\bin\
+
+Es importante utilizar una ruta corta, como C:\Archiv~1 o C:\Progra~1, ya que de lo contrario la libreria no sera encontrada. La mejor opcion es instalar el PDFCreator o el Ghostscript en una carpeta dentro de C:\ (ej: C:\PDFCreator o C:\GS) y no dentro de Archivos de Programa.
+
+
+UTILIZACION
+Una vez instalado y configurado, solo debe invocar la funcion PRINT2PDF:
+
+Print2PDF("archivo.pdf","reporte.frx")
+
+

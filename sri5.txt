@@ -1,0 +1,87 @@
+
+<div class="inmueblefila">
+<div class="inmueblecampo1">Razón Social:</div>
+<div class="inmueblecampo2 paddtop" >Ecopacific Empresa Comercial del Pacifico S. A.</div>
+</div>
+<div class="inmueblefila">
+<div class="inmueblecampo1">Nombre Comercial / Nombre de Fantasía:</div>
+<div class="inmueblecampo2 paddtop">Ecopacific S.A.</div>
+</div>
+<div class="inmueblefila">
+<div class="inmueblecampo1">Registro Único de Contribuyentes (RUC):</div>
+<div class="inmueblecampo2 paddtop">1792122511001</div>
+</div>  
+<div class="inmueblefila">
+<div class="inmueblecampo1">Estado del Contribuyente:</div>
+<div class="inmueblecampo2 paddtop">Activo</div>
+</div>
+<div class="inmueblefila">
+<div class="inmueblecampo1">Clase de Contribuyente:</div>
+<div class="inmueblecampo2 paddtop">Especial</div>
+</div>
+<div class="inmueblefila">
+<div class="inmueblecampo1">Fecha de inicio de actividades:</div>
+<div class="inmueblecampo2 paddtop">11/02/2008</div>
+</div>
+<div class="inmueblefila">
+<div class="inmueblecampo1">Fecha de Actualizacion:</div>
+<div class="inmueblecampo2 paddtop">16/01/2019</div>
+</div>
+<div class="inmueblefila">
+<div class="inmueblecampo1">Fecha de Suspension Definitiva:</div>
+<div class="inmueblecampo2 paddtop"></div>
+</div>
+<div class="inmueblefila">
+<div class="inmueblecampo1">Fecha de Reinicio de Actividades:</div>
+<div class="inmueblecampo2 paddtop"></div>
+</div>
+<div class="inmueblefila">
+<div class="inmueblecampo1">Obligado a llevar contabilidad:</div>
+<div class="inmueblecampo2 paddtop">El contribuyente si está obligado</div>
+</div>
+<div class="inmueblefila">
+<div class="inmueblecampo1">Tipo de Contribuyente:</div>
+<div class="inmueblecampo2 paddtop">Sociedad con personería jurídica</div>
+</div>
+<div class="inmueblefila">
+<div class="inmueblecampo1">Sector:</div>
+<div class="inmueblecampo2 paddtop">Privado</div>
+</div>
+
+
+<div class="inmueblefila">
+<div class="inmueblecampo1">Estado actual:</div>
+<div class="inmueblecampo2 paddtop">Abierto</div>
+</div>
+<div class="inmueblefila">
+<div class="inmueblecampo1">Provincia:</div>
+<div class="inmueblecampo2 paddtop">Pichincha</div>
+</div>
+<div class="inmueblefila">
+<div class="inmueblecampo1">Cantón:</div>
+<div class="inmueblecampo2 paddtop">Rumiñahui</div>
+</div>
+<div class="inmueblefila">
+<div class="inmueblecampo1">Parroquia:</div>
+<div class="inmueblecampo2 paddtop">Sangolqui</div>
+</div>
+<div class="inmueblefila">
+<div class="inmueblecampo1">Direccion principal:</div>
+<div class="inmueblecampo2 paddtop">Via Amaguaña 13 H</div>
+</div>
+<div class="inmueblefila">
+<div class="inmueblecampo1">Teléfono convencional:</div>
+<div class="inmueblecampo2 paddtop">No disponible</div>
+</div>
+<div class="inmueblefila">
+<div class="inmueblecampo1">Teléfono celular:</div>
+<div class="inmueblecampo2 paddtop"></div>
+</div>
+<div class="inmueblefila">
+<div class="inmueblecampo1">Correo electrónico (email):</div>
+<div class="inmueblecampo2 paddtop"></div>
+</div>
+<div class="inmueblefila">
+<div class="inmueblecampo1">Código CIIU:</div>
+<div class="inmueblecampo2 paddtop">C110401</div>
+</div>

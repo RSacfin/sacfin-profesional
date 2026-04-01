@@ -1,0 +1,59 @@
+ChilkatLog:
+  SendEmail:
+    DllDate: May 28 2021
+    ChilkatVersion: 9.5.0.87
+    UnlockPrefix: CYBCMP.CB1042021
+    Architecture: Little Endian; 32-bit
+    Language: ActiveX
+    VerboseLogging: 0
+    Component successfully unlocked using purchased unlock code.
+    sendEmailInner:
+      renderToMime_pt1:
+        createEmailForSending:
+          Auto-generating Message-ID
+        --createEmailForSending
+      --renderToMime_pt1
+      sendMimeInner:
+        ensureSmtpSession:
+          ensureSmtpConnection:
+            smtpParams:
+              SmtpHost: smtp.gmail.com
+              SmtpPort: 25
+              SmtpUsername: mailssacfinpro@gmail.com
+              SmtpSsl: 1
+              StartTLS: 0
+            --smtpParams
+            AutoFix: SMTP port 25 is typically for unencrypted or explicit SSL/TLS.
+            To prevent auto-fix, set the AutoFix property = False/0
+            smtpConnect:
+              smtpHostname: smtp.gmail.com
+              smtpPort: 25
+              connectionIsReady:
+                Need new SMTP connection
+              --connectionIsReady
+              smtpSocketConnect:
+                socket2Connect:
+                  connect2:
+                    connectSocket:
+                      connect_ipv6_or_ipv4:
+                        Connection attempt failed.
+                        maxWaitTimeMs: 30000
+                        totalMsWaitedSoFar: 17250
+                      --connect_ipv6_or_ipv4
+                    --connectSocket
+                    ConnectFailReason: Connection rejected
+                    A few possible causes for a connection being rejected are:
+                    - A firewall (software or hardware), such as Windows Firewall, is blocking the connection .
+                    - Nothing is listening at the remote host:port
+                  --connect2
+                --socket2Connect
+                Failed to connect to SMTP server..
+              --smtpSocketConnect
+            --smtpConnect
+          --ensureSmtpConnection
+        --ensureSmtpSession
+      --sendMimeInner
+    --sendEmailInner
+    Failed.
+  --SendEmail
+--ChilkatLog

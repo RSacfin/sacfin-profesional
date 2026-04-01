@@ -1,0 +1,18 @@
+DEFINE FORM frmLogin 
+Error in line 2: Syntax error.
+TEXTBOX txtPassword WIDTH 150 HEIGHT 25 LEFT 20 TOP 30
+Error in line 15: Unrecognized command verb.
+BUTTON cmdVerificar
+Error in line 18: Unrecognized command verb.
+CAPTION "Verificar"
+Error in line 19: Unrecognized command verb.
+LEFT 20
+Error in line 20: Unrecognized command verb.
+TOP 70
+Error in line 21: Unrecognized command verb.
+HEIGHT 30
+Error in line 22: Unrecognized command verb.
+WIDTH 100
+Error in line 23: Unrecognized command verb.
+ACTIVATE FORM frmLogin CENTER
+Error in line 53: Syntax error.

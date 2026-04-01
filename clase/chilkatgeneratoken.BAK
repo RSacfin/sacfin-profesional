@@ -1,0 +1,71 @@
+PARAMETERS loClavejson
+LOCAL loFac
+LOCAL lcJsonKey
+LOCAL loGAuth
+LOCAL loTlsSock
+LOCAL lnSuccess
+
+*  This example requires the Chilkat API to have been previously unlocked.
+*  See Global Unlock Sample for sample code.
+
+*  First load the Firebase JSON private key into a string.
+*loClavejson='mantashopping'
+loFac = CreateObject('Chilkat_9_5_0.FileAccess')
+lcJsonKey = loFac.ReadEntireTextFile("TOKENS/"+loClavejson+".json","utf-8")
+IF (loFac.LastMethodSuccess <> 1) THEN
+    *? loFac.LastErrorText
+    RELEASE loFac
+    RETURN 
+ENDIF
+loGAuth = CreateObject('Chilkat_9_5_0.AuthGoogle')
+loGAuth.JsonKey = lcJsonKey
+
+
+loGAuth.Scope = "https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email"
+
+*Solicite un token de acceso que sea válido durante este número de segundos.
+loGAuth.ExpireNumSeconds = 3600
+
+* Si la aplicación solicita acceso delegado:
+* La dirección de correo electrónico del usuario para el que la aplicación solicita acceso delegado,
+* luego configure la dirección de correo electrónico aquí. (De lo contrario, déjelo vacío).
+
+loGAuth.SubEmailAddress = ""
+
+*  Connect to www.googleapis.com using TLS (TLS 1.2 is the default.)
+*  The Chilkat socket object is used so that the connection can be established
+*  through proxies or an SSH tunnel if desired.
+loTlsSock = CreateObject('Chilkat_9_5_0.Socket')
+lnSuccess = loTlsSock.Connect("www.googleapis.com",443,1,5000)
+IF (lnSuccess <> 1) THEN
+    *? loTlsSock.LastErrorText
+    RELEASE loFac
+    RELEASE loGAuth
+    RELEASE loTlsSock
+    lcmes="No se pudo conectar a Google API"
+   RETURN lcmes
+ENDIF
+
+*  Send the request to obtain the access token.
+lnSuccess = loGAuth.ObtainAccessToken(loTlsSock)
+IF (lnSuccess <> 1) THEN
+    ? loGAuth.LastErrorText
+    RELEASE loFac
+    RELEASE loGAuth
+    RELEASE loTlsSock
+    lcmes="No se pudo obtener el Token, verifique la hora del sistema"
+    RETURN lcMes
+*    CANCEL
+ENDIF
+
+*  Examine the access token:
+*? "Firebase Access Token:  rrrr" + loGAuth.AccessToken
+*  Save the token to a file (or wherever desired).  This token is valid for 1 hour.
+* Guarde el token en un archivo (o donde lo desee). Este token es válido por 1 hora.
+lcMes='Ok'
+loFac.WriteEntireTextFile("TOKENS/"+loClavejson+".txt",loGAuth.AccessToken,"utf-8",0)
+
+RELEASE loFac
+RELEASE loGAuth
+RELEASE loTlsSock
+RETURN lcmes

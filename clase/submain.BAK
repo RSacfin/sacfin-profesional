@@ -1,0 +1,94 @@
+*--------------------------------------------------------------------------------------
+* MAIN.PRG
+*--------------------------------------------------------------------------------------
+
+**codigo activacio chilckat
+**CYBCMP.CB1042021_mPzNx4AR6npv
+
+
+Public m.pcfolderstyle, oapp, swicht, gcolddir, gcoldpath, gcoldclasslib, gcoldescape, cmainfile, cnameprop, filedata, SOFTWARE,loSysTray,gDir,lcRutaBD
+Local lcpath, lcmensajeerror, llregistracionok
+#include "CLASE\CLASE.H"
+
+Set Bell Off
+Set Hours To 24
+Set Safety Off
+Set Console Off
+Set Memowidth To 120
+Set Multilocks On
+Set Deleted On
+Set Exclusive Off
+Set Notify Off
+Set Bell Off
+Set Near Off
+Set Exact Off
+Set Intensity Off
+Set Confirm On
+Set Compatible Off
+Set Decimals To 4
+Set Printer To Default
+Set Exact On
+
+If !debugmode
+   Set Escape Off
+Else
+   Set Escape On
+Endif
+m.lcpath = Addbs(Justpath(Sys(16,1)))
+*WAIT WINDOW m.lcpath
+Set Default To (m.lcpath)
+Do (Locfile("System.app"))
+SOFTWARE = 'Sacfin Pro '+ALLTRIM(STR(YEAR(DATE())))
+gDir	 = (SYS(5)+CURDIR())
+lcRutaBD = gDir + "Data\"
+
+*Set Path To Home()+"CLASE",;
+HOME()+"\REPORTES",;
+HOME()+"\FORMS",;
+HOME()+"\IMAGES",;
+HOME()+"\STYLES",;
+HOME()+"\PIC",;
+HOME()+"\BMP",;
+HOME()+"\FORMAS";
+HOME()+"\TOKENS";
+HOME()+"\DATA"
+
+*lcPath = Addbs(Justpath(Sys(16,0)))
+*SET DEFAULT TO (m.lcPath)
+**Set Path To (m.lcPath)
+*WAIT WINDOW m.lcPath
+SET PATH TO ADDBS((m.lcPath)+"CLASE") ADDITIVE 
+SET PATH TO ADDBS((m.lcPath)+"REPORTES") ADDITIVE 
+SET PATH TO ADDBS((m.lcPath)+"FORMS") ADDITIVE 
+SET PATH TO ADDBS((m.lcPath)+"images") ADDITIVE 
+SET PATH TO ADDBS((m.lcPath)+"STYLES") ADDITIVE 
+SET PATH TO ADDBS((m.lcPath)+"PIC") ADDITIVE 
+SET PATH TO ADDBS((m.lcPath)+"BMP") ADDITIVE 
+SET PATH TO ADDBS((m.lcPath)+"FORMAS") ADDITIVE 
+SET PATH TO ADDBS((m.lcPath)+"TOKENS") ADDITIVE 
+SET PATH TO ADDBS((m.lcPath)+"DATA") ADDITIVE 
+SET PATH TO ADDBS((m.lcPath)+"NEWSKIN") ADDITIVE 
+
+Set Classlib To ADDBS((m.lcPath)+"CLASE")+'clases'  
+Set Classlib To ADDBS((m.lcPath)+"CLASE")+'_ssClasses'  ADDITIVE 
+Set Classlib To ADDBS((m.lcPath)+"CLASE")+'foxribbon'  ADDITIVE 
+Set Classlib To ADDBS((m.lcPath)+"CLASE")+'mydesigns'  ADDITIVE 
+Set Classlib To ADDBS((m.lcPath)+"CLASE")+'foxscheduler'  ADDITIVE 
+Set Classlib To ADDBS((m.lcPath)+"CLASE")+'gradobjects'  ADDITIVE 
+Set Classlib To ADDBS((m.lcPath)+"CLASE")+'ctl32'  ADDITIVE 
+Set Classlib To ADDBS((m.lcPath)+"CLASE")+'blowfish'  ADDITIVE 
+Set Classlib To ADDBS((m.lcPath)+"CLASE")+'cboMultiSel'  ADDITIVE 
+Set Classlib To ADDBS((m.lcPath)+"CLASE")+'crm'  ADDITIVE 
+Set Classlib To ADDBS((m.lcPath)+"CLASE")+'oWordClass'  ADDITIVE 
+Set Classlib To ADDBS((m.lcPath)+"CLASE")+'WhatsApp'  ADDITIVE 
+Set Classlib To ADDBS((m.lcPath)+"CLASE")+'gdiplusx'  ADDITIVE 
+
+
+Set Procedure  To ADDBS((m.lcPath)+"CLASE")+'utility'  
+Set Procedure  To ADDBS((m.lcPath)+"CLASE")+'foxbarcode'  ADDITIVE 
+Set Procedure  To ADDBS((m.lcPath)+"CLASE")+'gpimage2'  ADDITIVE 
+Set Procedure  To ADDBS((m.lcPath)+"CLASE")+'procedimientos'  ADDITIVE 
+Set Procedure  To ADDBS((m.lcPath)+"CLASE")+'FoxExtends'  ADDITIVE 
+Set Procedure  To ADDBS((m.lcPath)+"CLASE")+'json'  ADDITIVE 
+Set Procedure  To ADDBS((m.lcPath)+"CLASE")+'FoxBarcodeQR'  ADDITIVE 
+Set Procedure  To ADDBS((m.lcPath)+"CLASE")+'ATRAPARERRORES'  ADDITIVE 

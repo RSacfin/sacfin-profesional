@@ -1,0 +1,41 @@
+LOCAL Mailman
+LOCAL email
+
+Mailman = CreateObject('Chilkat_9_5_0.MailMan')
+email = CreateObject("Chilkat_9_5_0.Email2")
+
+Mailman.UnlockComponent("Anything for 30-day trial")
+Mailman.SmtpSsl = 1 && el 1 significa que debe de utilizar autenticación
+Mailman.SmtpPort = 587 && este es el puerto que utilizará para el env{io en smtp
+
+* usando H O T M A I L
+Mailman.SmtpHost = "smtp.live.com" && este es el servidor smtp de hotmail
+Mailman.SmtpUsername = "cely0993@hotmail.com" && usuario de smtp, cuenta de correo de hotmail de donde se enviaran los correos
+Mailman.SmtpPassword = "celia0924830995" && contraseña de la cuenta de correo de hotmail de donde se enviaran los correos
+
+* usando G M A I L
+*Mailman.SmtpHost = "smtp.gmail.com" && este es el servidor smtp de gmail
+*Mailman.SmtpUsername = "cuentacor...@gmail.com" && usuario de smtp, cuenta de correo de gmail de donde se enviaran los correos
+*Mailman.SmtpPassword = "XXXXXXXXX" && contraseña de la cuenta de correo de gmail de donde se enviaran los correos
+*email.From="<cuentacor...@gmail.com>"
+
+email.From="<cely0993@hotmail.com>"
+email.AddTo("Juan Perez", "sacfinprofesional@gmail.com")
+email.AddTo("Pedro Sanchez", "sacfinpro@outlook.com")
+
+email.AddFileAttachment ("d:\bdsacfin\docpdfs\factura.pdf")
+*e*mail.AddFileAttachment ("C:\factura.pdf")
+*ema*il.AddFileAttachment ("C:\Reporte.xls")
+
+email.subject = "Esta es una prueba"
+email.Body = "Correo de prueba enviado con componente chilkat con un programa VFP"
+
+mError = mailman.SendEmail(email)
+
+If (mError = 0) Then
+MESSAGEBOx (mailman.LastErrorText)
+Else
+MESSAGEBOx("Correo enviado!")
+EndIf
+
+Return

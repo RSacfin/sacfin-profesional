@@ -1,0 +1,54 @@
+Parameters oruc
+oruc='1305430058'
+Local lohttp,lcurl
+Local loxml
+Local lncedula
+Local lcnombres
+Local lcsexo
+Local lcciudadania
+Local lcfechanacimiento
+Local lclugarnacimiento
+Local lcnacionalidad
+Local lcestadocivil
+Local lcestudios
+Local lcprofesion
+Local lclugarmatrimonio
+Local lcnombrepadre
+Local lcnacionalidadpadre
+Local lncedulapadre
+Local lcnombremadre
+Local lcnacionalidadmadre
+Local lncedulamadre
+Local lclugardefuncion
+Local lclugarinscripcion
+Local lcdomicilio
+Local lccalles
+lcurl  = "http://sheyla2.dyndns.info/SRI/CEDULAS.php?cedula=&oRuc"
+lohttp = Createobject("Msxml2.ServerXMLHTTP.6.0")
+lohttp.Open("GET", lcurl, .F.)
+If lohttp.readystate <> 1
+   Wait "No se pudo procesar su solicitud." Window Nowait
+   Return
+Else
+   lohttp.Send()
+   If lohttp.Status=200
+      miresponse = lohttp.responsetext
+      loxml = Createobject('Chilkat_9_5_0.Xml')
+      loxml.LoadXML(miresponse)
+      lncedula = loxml.getchildintvalue("cedula")
+      lcnombres = loxml.getchildcontent("nombres")
+      lcdomicilio = loxml.getchildcontent("domicilio")
+      lclugarinscripcion = loxml.getchildcontent("lugarinscripcion")
+      ?miresponse
+   Else
+
+
+   Endif
+   Release loxml
+
+Endif
+
+
+
+
+

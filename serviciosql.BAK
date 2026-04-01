@@ -1,0 +1,17 @@
+LOCAL loWMI, loServicio, lcServicio
+lcServicio = "MSSQLSERVER" && o MSSQL$NOMBREINSTANCIA
+
+* Conecta con WMI
+loWMI = GETOBJECT("winmgmts:{impersonationLevel=impersonate}!\\.\root\cimv2")
+
+* Busca el servicio
+loServicio = loWMI.ExecQuery("SELECT * FROM Win32_Service WHERE Name='" + lcServicio + "'")
+
+FOR EACH objSvc IN loServicio
+    IF objSvc.State # "Running"
+        MESSAGEBOX("Servicio detenido, iniciando...")
+        objSvc.StartService()
+    ELSE
+        MESSAGEBOX("Servicio en ejecución.")
+    ENDIF
+ENDFOR

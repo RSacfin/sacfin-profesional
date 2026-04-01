@@ -1,0 +1,9 @@
+CLEAR
+#define CRLF chr(13)+chr(10)
+lcstring = [2/2/2022 16:08:59]
+lcstring = strtran(lcstring, " ", CRLF)+CRLF
+alines( aStr, lcstring)
+For i= 1 To Alines(astr,lcstring)
+?CTOD(astr(i))
+
+ENDFOR 

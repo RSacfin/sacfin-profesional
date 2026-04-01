@@ -1,0 +1,26 @@
+Program d:\sacfinsql\clase\utility.prg has the following errors:
+    Unknown LAMARCADOS - Undefined
+
+Visual Class Library d:\sacfinsql\clase\mydesigns.vcx has the following errors:
+    Form PADMIN - Undefined
+    File .F - Undefined
+    File HSENCILLA.JPG - Undefined
+    Visual Class Library SBCONT - Undefined
+    Unknown _COL2RGB - Undefined
+
+Visual Class Library d:\sacfinsql\clase\mydesignsx.vcx has the following errors:
+    Form PADMIN - Undefined
+    Form ADMINPCS - Undefined
+
+Visual Class Library d:\sacfinsql\clase\formularios.vcx has the following errors:
+    Form VISTAPREVIA - Undefined
+
+Visual Class Library d:\sacfinsql\clase\controles.vcx has the following errors:
+    File SAVE_16N.BMP - Undefined
+    File OK.BMP - Undefined
+    File WARNING@16PX.PNG - Undefined
+
+Form d:\sacfinsql\formas\listado.scx has the following errors:
+    Form FORMEDITFACTURA - Undefined
+    Form FORMEDITRETENCION - Undefined
+

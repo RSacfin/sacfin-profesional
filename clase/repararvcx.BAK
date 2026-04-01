@@ -1,0 +1,131 @@
+*============================================================
+* REPARARVCX.PRG - LOG EN LA MISMA CARPETA DEL .VCX
+* Repara .VCX corrupto + LOG con STRTOFILE
+* USO: DO REPARARVCX WITH "clases.vcx"
+*============================================================
+LPARAMETERS tcVCXFile
+
+LOCAL llSuccess, lcLogFile
+llSuccess = .F.
+
+*--- 1. Normalizar archivo ---
+tcVCXFile = FULLPATH(tcVCXFile)
+IF !FILE(tcVCXFile)
+    ? "ERROR: Archivo no encontrado:", tcVCXFile
+    RETURN .F.
+ENDIF
+
+*--- 2. LOG EN LA MISMA CARPETA DEL .VCX ---
+lcLogFile = ADDBS(JUSTPATH(tcVCXFile)) + ;
+            "REPARARVCX_" + SUBSTR(TTOC(DATETIME(),1),1,8) + "_" + SYS(2015) + ".log"
+
+STRTOFILE("INICIO REPARACIÓN" + CHR(13)+CHR(10), lcLogFile, 1)
+STRTOFILE("Archivo: " + tcVCXFile + CHR(13)+CHR(10), lcLogFile, 1)
+STRTOFILE("LOG: " + lcLogFile + CHR(13)+CHR(10), lcLogFile, 1)
+
+*--- 3. Variables ---
+LOCAL lcPath, lcStem, lcVCT, lcBackup, lcNewVCX
+lcPath    = JUSTPATH(tcVCXFile)
+lcStem    = JUSTSTEM(tcVCXFile)
+lcVCT     = FORCEEXT(tcVCXFile, "VCT")
+lcBackup  = ADDBS(lcPath) + lcStem + "_BACKUP_" + TTOC(DATETIME(),1) + ".VCX"
+lcNewVCX  = ADDBS(lcPath) + lcStem + "_REPARADO.VCX"
+
+*--- 4. Backup ---
+STRTOFILE("Creando backup..." + CHR(13)+CHR(10), lcLogFile, 1)
+TRY
+    COPY FILE (tcVCXFile) TO (lcBackup)
+    STRTOFILE("Backup .VCX: " + lcBackup + CHR(13)+CHR(10), lcLogFile, 1)
+    IF FILE(lcVCT)
+        COPY FILE (lcVCT) TO (FORCEEXT(lcBackup, "VCT"))
+        STRTOFILE("Backup .VCT: OK" + CHR(13)+CHR(10), lcLogFile, 1)
+    ENDIF
+CATCH TO loErr
+    STRTOFILE("ERROR backup: " + loErr.Message + CHR(13)+CHR(10), lcLogFile, 1)
+    RETURN .F.
+ENDTRY
+
+*--- 5. Crear VCX limpio ---
+STRTOFILE("Creando VCX limpio..." + CHR(13)+CHR(10), lcLogFile, 1)
+TRY
+    CREATE CLASSLIB (lcNewVCX)
+    STRTOFILE("Nuevo VCX: " + lcNewVCX + CHR(13)+CHR(10), lcLogFile, 1)
+CATCH TO loErr
+    STRTOFILE("ERROR creando VCX: " + loErr.Message + CHR(13)+CHR(10), lcLogFile, 1)
+    RETURN .F.
+ENDTRY
+
+*--- 6. Copiar registros ---
+STRTOFILE("Copiando registros..." + CHR(13)+CHR(10), lcLogFile, 1)
+LOCAL lnRecs
+lnRecs = 0
+
+ON ERROR DO ErrCopy WITH ERROR(), MESSAGE()
+
+TRY
+    CREATE CURSOR tempVCX (Class C(200), ObjName C(100), Properties M, Methods M, ;
+                          Reserved1 M, Reserved2 M, Reserved3 M, Reserved4 M)
+    
+    APPEND FROM (tcVCXFile) FOR !DELETED() AND !EMPTY(ALLTRIM(Class))
+    lnRecs = RECCOUNT()
+    
+    USE (lcNewVCX) EXCLUSIVE
+    APPEND FROM DBF("tempVCX")
+    USE
+    
+    ERASE tempVCX.DBF RECYCLE
+    IF FILE("tempVCX.FPT")
+        ERASE tempVCX.FPT RECYCLE
+    ENDIF
+
+    STRTOFILE("Registros copiados: " + TRANSFORM(lnRecs) + CHR(13)+CHR(10), lcLogFile, 1)
+
+CATCH TO loErr
+    STRTOFILE("ERROR en copia: " + loErr.Message + CHR(13)+CHR(10), lcLogFile, 1)
+    lnRecs = 0
+ENDTRY
+
+ON ERROR
+
+*--- 7. Compilar ---
+IF lnRecs > 0
+    STRTOFILE("Compilando..." + CHR(13)+CHR(10), lcLogFile, 1)
+    COMPILE CLASSLIB (lcNewVCX)
+    IF _TALLY = 0
+        STRTOFILE("COMPILACIÓN EXITOSA" + CHR(13)+CHR(10), lcLogFile, 1)
+        llSuccess = .T.
+    ELSE
+        STRTOFILE("COMPILACIÓN con errores" + CHR(13)+CHR(10), lcLogFile, 1)
+    ENDIF
+ELSE
+    STRTOFILE("NO se recuperó ningún registro" + CHR(13)+CHR(10), lcLogFile, 1)
+ENDIF
+
+*--- 8. Reemplazar ---
+IF llSuccess
+    LOCAL lcResp
+    lcResp = MESSAGEBOX("¿Reemplazar el archivo original corrupto?", 4+32+256, "Confirmar")
+    IF lcResp = 6
+        DELETE FILE (tcVCXFile) RECYCLE
+        IF FILE(lcVCT)
+            DELETE FILE (lcVCT) RECYCLE
+        ENDIF
+        RENAME (lcNewVCX) TO (JUSTFNAME(tcVCXFile))
+        STRTOFILE("ORIGINAL REEMPLAZADO" + CHR(13)+CHR(10), lcLogFile, 1)
+    ELSE
+        STRTOFILE("Reparado guardado como: " + lcNewVCX + CHR(13)+CHR(10), lcLogFile, 1)
+    ENDIF
+ELSE
+    STRTOFILE("REPARACIÓN FALLIDA" + CHR(13)+CHR(10), lcLogFile, 1)
+ENDIF
+
+STRTOFILE("FIN. Éxito: " + IIF(llSuccess, "SÍ", "NO") + CHR(13)+CHR(10), lcLogFile, 1)
+? "LOG guardado en:", lcLogFile
+RETURN llSuccess
+
+*============================================================
+PROCEDURE ErrCopy
+    LPARAMETERS tnError, tcMessage
+    STRTOFILE(TTOC(DATETIME(),1) + " | ERROR COPIA " + TRANSFORM(tnError) + ": " + tcMessage + CHR(13)+CHR(10), lcLogFile, 1)
+    RESUME
+ENDPROC

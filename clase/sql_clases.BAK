@@ -1,0 +1,231 @@
+*---------------------------------------------------------------------------------------------------------------------------
+* Nombre de la clase       : SQL_DATABASE
+* Nombre del Programador   : WALTER R. OJEDA VALIENTE
+* Fecha de inicio          : 21-OCT-2010     01:20 a.m.
+* Fecha última modificación: ---
+* Tarea realizada          : Conexión con servidores SQL
+*---------------------------------------------------------------------------------------------------------------------------
+
+DEFINE CLASS SQL_DataBase as CUSTOM
+  *
+  *
+  lcODBC_Driver      = ""
+  lcServidor         = ""
+  lcBaseDatos        = ""
+  lcNombreConexion   = ""
+  lcUsuario          = ""
+  lcContrasena       = ""
+  lnHandle           = 0
+  lnResultado        = 0
+  lcComando          = ""
+  lcNombreCursor     = ""
+  llTerminarConexion = .F.     && Si quiere terminar la conexión después de ejecutar un comando. Util cuando se accede por Internet.
+  lcMensajeError     = ""
+  *
+  *
+  Function CONECTAR_CON_DSN
+    *--- En este caso, la conexión se debe configurar así:
+    * Panel de Control | Herramientas Administrativas | Orígenes de Datos (ODBC) | DSN de Sistema. 
+    * Agregar | Firebird/Interbase (r) driver |
+    * - Se escribe el nombre que se le desea dar a la conexión DSN
+    * - La descripción
+    * - El nombre de la Base de Datos a la cual se conectará (por ejemplo: E:\VISUAL FOXPRO\SQL_AGENDA\AGENDA.FDB)
+    * - El nombre del DLL cliente (por ejemplo: FBCLIENT.DLL)
+    * - El nombre del usuario de la Base de Datos
+    * - La contraseña del usuario
+    * - El conjunto de caracteres que reconocerá la Base de Datos (español es: ISO8859_1)
+    with This
+      .lnHandle = SQLConnect(.lcNombreConexion, .lcUsuario, .lcContrasena)
+      .lnResultado = iif(.lnHandle > 0, 1, -1)
+    endwith
+  Return(This.lnResultado)
+  *
+  *
+  Function CONECTAR_SIN_DSN
+  Local lcCadenaConexion
+? "EN LA FUNCIÓN CONECTAR_SIN_DSN ----------------"  
+    *--- En este caso la conexión se realiza directamente dentro de esta función
+    with This
+      lcCadenaConexion = "DRIVER={" + .lcODBC_Driver + "};" ;
+                       + "SERVER=" + .lcServidor + ";" ;
+                       + "USER=" + .lcUsuario + ";" ;
+                       + "PASSWORD=" + .lcContrasena + ";" ;
+                       + "DATABASE=" + .lcBaseDatos + ";" ;
+                       + "OPTIONS=131329;"
+? "CADENA CONEXIÓN = " + LCCADENACONEXION
+    endwith
+    =SQLSetProp(0, "DispLogin", 3)     && Para que no muestre la caja de diálogo del Login
+    with This
+      .lnHandle = SQLStringConnect(lcCadenaConexion)
+      .lnResultado = iif(.lnHandle > 0, 1, -1)
+    endwith
+  Return(This.lnResultado)
+  *
+  *
+  Function DESCONECTAR
+    with This
+      if .lnHandle == 0     && Si quiere desconectarse de TODAS las Bases de Datos
+        .lnResultado = SQLDisconnect(0)
+      endif
+      if .lnHandle > 0     && Si quiere desconectarse de UNA Base de Datos y hay una conexión activa, la desconecta
+        .lnResultado = SQLDisconnect(.lnHandle)
+      endif
+      .lnHandle = iif(.lnResultado > 0, 0, .lnHandle)     && Si se pudo desconectar, .lnHandle es 0, lo cual indica que no hay conexión activa      
+    endwith
+  Return(This.lnResultado)
+  *
+  *
+  Procedure HALLARNOMBREDRIVER
+  LParameters tcNombreMotorSQL
+  Local lcNombre, loReg, lnNumError, lcSetExact, lnNumElemento
+    loReg = CreateObject("ODBCReg")
+    Dimension Vec(2000)
+    lnNumError = loReg.GetODBCDrvrs(@Vec)
+    lcSetExact = Set("EXACT")
+    set exact OFF     && Tiene que estar en OFF para que lo pueda encontrar
+    lnNumElemento = AScan(Vec, tcNombreMotorSQL)
+    set exact &lcSetExact
+    Release loReg
+    with This
+      .lcODBC_Driver = iif(lnNumElemento > 0, Vec[lnNumElemento], "")
+      .lnResultado   = iif(!Empty(.lcODBC_Driver), 1, -1)
+    endwith
+  EndProc
+  *
+  *
+  Function EJECUTAR
+  LParameters tcComando, tcNombreCursor
+  Local lnI
+    tcNombreCursor = iif(VarType(tcNombreCursor) <> "C", "", tcNombreCursor)
+    with This
+      .lcComando      = tcComando
+      .lcNombreCursor = tcNombreCursor
+      lnI = 1
+      do while !.HayConexion() .and. lnI <= 30
+        .Conectar_sin_DSN()
+        if .lnResultado < 0
+          Wait window "No puedo conectarme al Servidor. Deberías verificar que la red esté funcionando correctamente. Intento Nº " + Transform(lnI) TimeOut 2
+        endif
+        lnI = lnI + 1
+      enddo
+      if .lnHandle > 0     && Hay una conexión activa
+        .lnResultado = SQLExec(.lnHandle, .lcComando, .lcNombreCursor)
+        if .llTerminarConexion     && Quiere terminar la conexión después de ejecutar el comando, usualmente cuando se accede por Internet
+          .Desconectar()
+        endif
+      else
+        .lnResultado = -1
+      endif
+    endwith
+  Return(This.lnResultado >= 1)
+  *
+  *
+  Function HAYCONEXION
+  Local llResultado
+    Try
+      llResultado = SQLExec(This.lnHandle, "SELECT CURRENT_TIME FROM RDB$DATABASE")
+    Catch
+      llResultado = -1
+    EndTry
+  Return(llResultado == 1)
+  *
+  *
+  Procedure MOSTRARREGISTROS
+  LParameters toVentanaDatos, tcArchivoDatos, tcArchivoTemp, tcCamposOriginales
+  Local lcCamposLocales, lnNumReg, lnI, lcX, lnPosicion1, lnPosicion2, lnPosicion3, lnPosicion4, lnPosicion5, lcTitulo, lnAncho, lcJustif, lcFormato, lcCampoTemp, ;
+        lcCampoArch, lnNumCampos, lcConsultaSQL
+    
+    if !toVentanaDatos.ActualizarGrilla1
+      Return
+    endif
+    
+    Wait Window "Espera un momento mientras obtengo los datos de los registros" NoWait
+    
+    Declare VecCampos[20, 6]
+    
+    lcCamposLocales = tcCamposOriginales
+    
+    toVentanaDatos.Grilla1.RecordSource = ""
+    
+    lnNumReg = iif(Used(tcArchivoTemp), RecNo(tcArchivoTemp), 1)
+    
+    lcConsultaSQL = "SELECT "
+    
+    lnI = 0
+    
+    do while Len(lcCamposLocales) > 0
+      lnI = lnI + 1
+      lcX = Parser(@lcCamposLocales, ";")
+      lnPosicion1 = At("|", X, 1)
+      lnPosicion2 = At("|", X, 2)
+      lnPosicion3 = At("|", X, 3)
+      lnPosicion4 = At("|", X, 4)
+      lnPosicion5 = At("|", X, 5)
+      lcTitulo    = SubStr(X, 1, Posicion1 - 1)
+      lnAncho     = SubStr(X, Posicion1 + 1, Posicion2 - Posicion1 - 1)
+      lcJustif    = Upper(SubStr(X, Posicion2 + 1, Posicion3 - Posicion2 - 1))
+      lcFormato   = AllTrim(SubStr(X, Posicion3 + 1, Posicion4 - Posicion3 - 1))
+      lcCampoTemp = SubStr(X, Posicion4 + 1)
+      VecCampos[I, 1] = lcTitulo
+      VecCampos[I, 2] = lnAncho
+      VecCampos[I, 3] = lcJustif
+      VecCampos[I, 4] = lcFormato
+      VecCampos[I, 5] = lcCampoTemp
+      lcConsultaSQL = lcConsultaSQL + lcCampoTemp + ", "    
+    enddo
+    
+    lnNumCampos = I
+    
+    lcConsultaSQL = Left(lcConsultaSQL, Len(lcConsultaSQL) - 2) + " FROM " + tcArchivoDatos
+    
+    if _Screen.goSQL.Ejecutar(lcConsultaSQL, lcArchivoTemp)     && Si la consulta tuvo éxito
+      with toVentanaDatos.Grilla1
+        .RecordSource = lcArchivoTemp
+        .ColumnCount  = lnNumCampos
+      endwith
+      For lnI = 1 to lnNumCampos
+        lcTitulo    = AllTrim(VecCampos[I, 1])
+        lnAncho     = Val(VecCampos[I, 2])
+        lcJustif    = VecCampos[I, 3]
+        lcFormato   = VecCampos[I, 4]
+        lcCampoTemp = VecCampos[I, 5]
+        lcColumna   = "toVentanaDatos.Grilla1.Column" + AllTrim(Str(I)) + ".Width"
+        &lcColumna  = lnAncho
+        lcColumna   = "toVentanaDatos.Grilla1.Column" + AllTrim(Str(I)) + ".Alignment"
+        &lcColumna  = iif(lcJustif == "I", 0, iif(lcJustif == "D", 1, 2))
+        if lcFormato $ "!TX"
+          lcColumna = "toVentanaDatos.Grilla1.Column" + AllTrim(Str(I)) + ".Format"
+        else
+          lcColumna = "toVentanaDatos.Grilla1.Column" + AllTrim(Str(I)) + ".InputMask"
+        endif
+        &lcColumna  = lcFormato
+        lcHeader1   = "toVentanaDatos.Grilla1.Column" + AllTrim(Str(I)) + ".Header1.Caption"
+        &lcHeader1  = lcTitulo
+        lcHeader1   = "toVentanaDatos.Grilla1.Column" + AllTrim(Str(I)) + ".Header1.FontBold"
+        &lcHeader1  = .T.
+        lcHeader1   = "toVentanaDatos.Grilla1.Column" + AllTrim(Str(I)) + ".Header1.Alignment"
+        &lcHeader1  = iif(lcJustif == "I", 0, iif(lcJustif == "D", 1, 2))
+        lcCampoTemp = VecCampos[I, 5]  
+        lcColumna   = "toVentanaDatos.Grilla1.Column" + AllTrim(Str(I)) + ".ControlSource"
+        &lcColumna  = lcArchivoTemp + "." + lcCampoTemp
+      Next lnI
+      
+      if lnNumReg <= RecCount()
+        Go lnNumReg
+        toVentanaDatos.Grilla1.Refresh()
+      endif
+    endif
+    
+  EndProc
+  *
+  *
+  FUNCTION DESTROY
+
+? "----DESTROY DE SQL_CLASES"
+
+  ENDFUNC
+  *
+  *
+ENDDEFINE
+*
+*

@@ -1,0 +1,1 @@
+UPDATE docvent SET filtro=         1, idpunto='C2', descripcion='C. FERRETERÍA', nguia=         0, serie='008', numerof= 9.99E+8, emision='005', numero=    0.00, autorizacion='9999999999', plantilla=' ', impresora=' ', nlineas=    0.00, valruc=         0, idbod='', codsri='00', VFLAG=1 WHERE idpunto='C2'

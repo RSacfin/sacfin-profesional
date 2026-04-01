@@ -1,0 +1,23 @@
+    PARAMETERS tcParam1, tcParam2, tcParam3, tcParam4
+    DEFINE POPUP MiMenu SHORTCUT RELATIVE FROM MROW(), MCOL()
+      DEFINE BAR 1 OF MiMenu PROMPT "Esta es una opción"             FONT "Arial", 12 STYLE "BI" COLOR B/W*, B/W*,,,,W+/GR PICTURE "GRAFICO1.GIF"
+      DEFINE BAR 2 OF MiMenu PROMPT "Esta es otra opción"            FONT "Arial", 12 STYLE "BI" COLOR B/W*, B/W*,,,,W+/GR PICTURE "GRAFICO2.GIF"
+      DEFINE BAR 3 OF MiMenu PROMPT "Esta opción tiene sub-menú"     FONT "Arial", 12 STYLE "BI" COLOR B/W*, B/W*,,,,W+/GR PICTURE "GRAFICO3.GIF"
+      DEFINE BAR 4 OF MiMenu PROMPT "Esta opción está deshabilitada" FONT "Arial", 12 STYLE "BI" SKIP FOR .T.              PICTURE "GRAFICO4.GIF"
+      DEFINE BAR 5 OF MiMenu PROMPT "\-"
+      DEFINE BAR 6 OF MiMenu PROMPT "Salir"                          FONT "Arial", 12 STYLE "BI" COLOR B/W*, B/W*,,,,W+/GR PICTURE "GRAFICO5.GIF"
+      ON SELECTION BAR 1 OF MiMenu =MessageBox("Hiciste clic en la opción 1. tcParam1 = " + tcParam1)
+      ON SELECTION BAR 2 OF MiMenu =MessageBox("Hiciste clic en la opción 2. tcParam1 = " + tcParam1)
+      ON           BAR 3 OF MiMenu ACTIVATE POPUP MiSubMenu1
+      ON SELECTION BAR 4 OF MiMenu =MessageBox("Hiciste clic en la opción 4")
+      ON SELECTION BAR 6 OF MiMenu DO FINALIZAR_PROGRAMA WITH poSysTray
+    
+    DEFINE POPUP MiSubMenu1 SHORTCUT RELATIVE
+      DEFINE BAR 1 OF MiSubMenu1 PROMPT "La sub-opción 1"         FONT "Courier New", 11 STYLE "BI" COLOR B/W*, B/W*,,,,W+/GR PICTURE "GRAFICO6.GIF"
+      DEFINE BAR 2 OF MiSubMenu1 PROMPT "Esta es la sub-opción 2" FONT "Courier New", 11 STYLE "BI" COLOR B/W*, B/W*,,,,W+/GR PICTURE "GRAFICO7.GIF"
+      DEFINE BAR 3 OF MiSubMenu1 PROMPT "Y la sub-opción 3"       FONT "Courier New", 11 STYLE "BI" COLOR B/W*, B/W*,,,,W+/GR PICTURE "GRAFICO8.GIF"
+      ON SELECTION BAR 1 OF MiSubMenu1 tcParam1 = 'OPCION-3-1'
+      ON SELECTION BAR 2 OF MiSubMenu1 tcParam1 = 'OPCION-3-2'
+      ON SELECTION BAR 3 OF MiSubMenu1 tcParam1 = 'OPCION-3-3'
+
+    ACTIVATE POPUP MiMenu

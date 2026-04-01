@@ -1,0 +1,15 @@
+SE [SACFINPRO]
+GO
+
+INSERT INTO [dbo].[FRACCIONAMIENTO]
+           ([IDPROD]
+           ,[UNIDAD]
+           ,[FACTOR]
+           ,[PVP])
+	  SELECT 
+	       [IDPROD]
+		  ,LEFT(UNTEXT3,5) AS UNTEXT3
+		  ,1/COSTOSTD
+		  ,'PVP3' AS PVP2
+	  FROM [dbo].[CGPROD]
+	  WHERE PXUNID=1 AND COSTOSTD>1
